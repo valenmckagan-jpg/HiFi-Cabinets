@@ -8,9 +8,9 @@ jobs:
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B b -A x64
+      - run: cmake -S HiFiCabinets -B b -A x64
       - run: cmake --build b --config Release --target HiFiCabinets_VST3 HiFiApp --parallel
-      - run: mkdir d && cp -r b/HiFiCabinets_artefacts/Release/VST3/*.vst3 b/HiFiApp_artefacts/Release/*.exe LEEME.txt d/
+      - run: mkdir d && cp -r b/HiFiCabinets_artefacts/Release/VST3/*.vst3 b/HiFiApp_artefacts/Release/*.exe HiFiCabinets/LEEME.txt d/
       - uses: actions/upload-artifact@v4
         with: {name: HiFi-Cabinets-suelto, path: d}
   instalador:
@@ -21,6 +21,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: HiFi-Cabinets-suelto, path: d}
       - run: sudo apt-get update -q && sudo apt-get install -yq nsis
-      - run: makensis -DVERSION=1.1.0 "-DORIGEN=$PWD/d" Instalador/instalador.nsi && mv Instalador/*.exe .
+      - run: makensis -DVERSION=1.1.0 "-DORIGEN=$PWD/d" HiFiCabinets/Instalador/instalador.nsi && mv HiFiCabinets/Instalador/*.exe .
       - uses: actions/upload-artifact@v4
         with: {name: INSTALADOR-HiFi-Cabinets, path: "*.exe"}
