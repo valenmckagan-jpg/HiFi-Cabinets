@@ -1,0 +1,53 @@
+﻿HIFI CABINETS
+Emulador de equipos hifi para Windows 10 y 11 (64 bits): plugin VST3 y programa
+Nostalgic Plugins - gratuito
+
+
+INSTALAR
+Cierra tu programa de audio y abre el instalador. Eso es todo.
+Para quitarlo: Configuración de Windows > Aplicaciones > HiFi Cabinets.
+Si en Reaper no aparece: Options > Preferences > Plug-ins > VST > Re-scan.
+Windows puede avisar que el archivo es de un editor desconocido, porque no
+tiene firma digital.
+
+
+LO BÁSICO
+Emulación / Original   Compara a volumen parejo.
+Volumen de escucha     No sube el sonido: define cuánto se exigen el
+                       amplificador y el woofer.
+Tamaño de la caja      Doble clic en el número para escribirlo.
+Corregir monitores     Compensa tus monitores con una medición.
+Mi caja                Usa la medición de tu propia caja.
+Las mediciones son texto con frecuencia y dB por línea (.txt, .frd o .csv).
+
+
+COMO PLUGIN
+Ponlo último en el Master. "Apagar al exportar" deja la mezcla intacta en los
+renders offline. Si renderizas en tiempo real, apágalo con Original.
+
+
+COMO PROGRAMA  (botón Audio y latencia)
+Entradas de la placa      Analiza cualquier entrada de tu interfaz.
+                          "Escuchar la entrada" arranca apagado, para evitar
+                          acoples.
+Analizar Windows          Muestra lo que suena en Windows (tiendas digitales,
+                          navegador, juegos) sin cambiarlo. No hace falta
+                          instalar nada más.
+Escuchar por el equipo    Pasa ese sonido por las cajas. Windows tiene que
+                          salir por un cable virtual o por una salida que no
+                          uses; si no, se oye doble. En "Salida de Windows que
+                          se captura" elige esa salida, y en "Salida", tu placa.
+Los programas que toman la placa en modo exclusivo o por ASIO no se capturan.
+
+Corregir latencia         Busca el menor buffer estable. Si conectas una salida
+                          de la placa a la entrada elegida, también mide la
+                          demora real y te dice cuánto compensar en tu DAW.
+Medir con micrófono       Hace sonar un barrido y guarda la respuesta de tus
+                          monitores o de una caja. Empieza con volumen bajo.
+                          No incluye la curva propia del micrófono.
+
+
+Los modelos son genéricos: no representan productos de ninguna marca.
+Hecho con JUCE (juce.com). VST y ASIO son marcas de Steinberg Media
+Technologies GmbH.
+Tipografías Geist y Michroma, licencia SIL Open Font License 1.1.
