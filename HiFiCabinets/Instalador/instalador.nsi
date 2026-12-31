@@ -3,9 +3,11 @@ Unicode true
 Target amd64-unicode
 SetCompressor /SOLID lzma
 
-!ifndef VERSION
-  !define VERSION "1.0.0"
+; La version sale siempre del CMakeLists.txt
+!ifdef VERSION
+  !undef VERSION
 !endif
+!searchparse /file "..\CMakeLists.txt" "project (HiFiCabinets VERSION " VERSION " LANGUAGES"
 !ifndef ORIGEN
   !define ORIGEN "..\descarga"
 !endif

@@ -91,6 +91,9 @@ int main (int argc, char** argv)
         const auto shot = [&] (const char* name, int tab, float scale) { juce::Array<FlatButton*> tabs; for (auto* c : pan->getChildren()) if (auto* b = dynamic_cast<FlatButton*> (c)) if (b->kind == FlatButton::Kind::tab) tabs.add (b); tabs[tab]->onClick(); for (int i = 0; i < 40; ++i) { Buf b (2, 1600); for (int c = 0; c < 2; ++c) b.copyFrom (c, 0, song, c, (i * 1600) % (48000 * 3 - 1600), 1600); process (p, b, 256); juce::MessageManager::getInstance()->runDispatchLoopUntil (35); }
             auto im = ed->createComponentSnapshot (ed->getLocalBounds(), true, scale); juce::FileOutputStream f (juce::File (argv[2]).getChildFile (name)); f.setPosition (0); f.truncate(); juce::PNGImageFormat().writeImageToStream (im, f); };
         shot ("ui0.png", 0, 1.0f); shot ("ui4.png", 4, 1.0f); setp (p, "amp", 0); setp (p, "volume", 85); shot ("ui1.png", 1, 1.0f); shot ("ui5.png", 5, 1.0f); setp (p, "on", 0); shot ("ui3.png", 3, 1.0f);
+        setp (p, "on", 1); setp (p, "woofer", 4); setp (p, "box", 1); shot ("ui_grave.png", 3, 1.0f);
+        { const auto now = juce::Time::getCurrentTime(); const juce::Point<float> at (500, 326); pan->mouseDown ({ juce::Desktop::getInstance().getMainMouseSource(), at, {}, 0, 0, 0, 0, 0, pan, pan, now, at, now, 1, false }); } shot ("ui_oculto.png", 3, 1.0f);
+        setp (p, "box", 0); setp (p, "woofer", 0); shot ("ui_agudo.png", 3, 1.0f); setp (p, "box", 1); setp (p, "woofer", 4); shot ("ui_vuelve.png", 3, 1.0f);
         ed->setSize (720, 468); shot ("uis.png", 2, 1.0f);
     }
     std::cout << (fails == 0 ? "TODO BIEN" : juce::String (fails) + " fallas") << std::endl; return fails;

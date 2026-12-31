@@ -35,6 +35,7 @@ public:
     Panel (HiFiProcessor&, Look&, std::function<void()> openAudio = {});
     ~Panel() override;
     void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
     static constexpr int W = 1200, H = 780;
 
 private:
@@ -60,6 +61,9 @@ private:
     hifi::Design design; hifi::Design::Tone tone {};
 
     static constexpr int points = 260;
+    static constexpr float deepLimit = 50.0f;                    // por debajo, muchos monitores ya no llegan
+    int lowest = 0; bool deepBass = false, deepHidden = false;
+    juce::Rectangle<int> deepNote { 330, 312, 562, 28 };
     std::array<float, points> freq {}, response {}, levelIn {}, levelOut {};
     std::vector<float> fftA, window; std::unique_ptr<juce::dsp::FFT> fft; int fftOrder = 0;
     std::unique_ptr<juce::FileChooser> chooser;

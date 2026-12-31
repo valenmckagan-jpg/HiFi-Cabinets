@@ -220,7 +220,12 @@ void Panel::updateCurve()
 {
     design = hifi::Design::make (shown, juce::jmax (176400.0, shownRate * (shownRate < 60000.0 ? 4.0 : (shownRate < 120000.0 ? 2.0 : 1.0)))); tone = design.tone (0.5);
     for (int i = 0; i < points; ++i) { const double f = freq[(size_t) i]; response[(size_t) i] = shownOn ? (float) (design.magDb (f) + (shown.ownBox ? p.ownBoxDb (f) : 0.0)) : 0.0f; }
+    lowest = 0; while (lowest < points - 1 && response[(size_t) lowest] < -6.0f) ++lowest;
+    deepBass = shownOn && freq[(size_t) lowest] < deepLimit; if (! deepBass) deepHidden = false;
 }
+
+// Un clic en el aviso lo esconde hasta que el equipo vuelva a subir de 50 Hz
+void Panel::mouseDown (const juce::MouseEvent& m) { if (deepBass && ! deepHidden && deepNote.contains (m.getPosition())) { deepHidden = true; repaint (graph); } }
 
 void Panel::refresh (bool force)
 {
@@ -312,15 +317,22 @@ void Panel::paint (juce::Graphics& g)
         for (int d = 12; d >= -60; d -= 12) { const float y = yOf ((float) d); g.setColour (Colour (0xff2a2f35)); g.fillRect (gx, y, gw, 1.0f); g.setColour (soft); g.drawText ((d > 0 ? "+" : "") + juce::String (d), juce::Rectangle<float> (276, y - 8, 36, 16), right); }
         const std::pair<double, const char*> fr[] = { { 20, "20" }, { 50, "50" }, { 100, "100" }, { 200, "200" }, { 500, "500" }, { 1000, "1k" }, { 2000, "2k" }, { 5000, "5k" }, { 10000, "10k" }, { 20000, "20k" } };
         for (const auto& [f, t] : fr) { const float x = xOf (f); if (f > 20 && f < 20000) { g.setColour (Colour (0xff2a2f35)); g.fillRect (x, gy, 1.0f, gh); } g.setColour (soft); g.drawText (t, juce::Rectangle<float> (x - 20, 352, 40, 16), juce::Justification::centred); }
+        if (deepBass) { const float x = xOf (freq[(size_t) lowest]); g.setColour (Colour (0xffffc24d).withAlpha (0.13f)); g.fillRect (x, gy, xOf (deepLimit) - x, gh); }
         const auto path = [] (const std::array<float, points>& v) { juce::Path q; for (int i = 0; i < points; ++i) { const float x = gx + (float) i / (points - 1) * gw, y = yOf (v[(size_t) i]); if (i == 0) q.startNewSubPath (x, y); else q.lineTo (x, y); } return q; };
         auto out = path (levelOut); auto fill = out; fill.lineTo (gx + gw, gy + gh); fill.lineTo (gx, gy + gh); fill.closeSubPath();
         const juce::PathStrokeType thin (1.2f, juce::PathStrokeType::curved), mid (1.8f, juce::PathStrokeType::curved);
         g.setColour (blue.withAlpha (0.2f)); g.fillPath (fill); g.setColour (Colour (0xff7d868f)); g.strokePath (path (levelIn), thin); g.setColour (blue); g.strokePath (out, mid); g.setColour (white); g.strokePath (path (response), mid);
 
-        int li = 0; while (li < points - 1 && response[(size_t) li] < -6.0f) ++li;
+        if (deepBass && ! deepHidden)
+        {
+            const auto n = deepNote.toFloat(); g.setColour (Colour (0xf2242016)); g.fillRoundedRectangle (n, 7); g.setColour (Colour (0xffffc24d).withAlpha (0.55f)); g.drawRoundedRectangle (n.reduced (0.5f), 7, 1);
+            const float cx = n.getX() + 17, cy = n.getCentreY(); juce::Path t; t.addTriangle (cx, cy - 7, cx - 8, cy + 6.5f, cx + 8, cy + 6.5f); g.setColour (Colour (0xffffc24d)); g.fillPath (t.createPathWithRoundedCorners (2.0f));
+            g.setColour (deep); g.fillRect (cx - 0.8f, cy - 2.5f, 1.6f, 4.6f); g.fillRect (cx - 0.8f, cy + 3.2f, 1.6f, 1.6f);
+            g.setColour (ink); g.setFont (look.font (13)); g.drawText (es ("Este equipo baja de 50 Hz. Si tus monitores físicos no llegan, no lo vas a escuchar."), n.withTrimmedLeft (32).withTrimmedRight (6), left);
+        }
         const auto state = [] (float v, const char* bad) { return v > 1.0f ? std::pair (es (bad), Colour (0xffff7a6b)) : v > 0.6f ? std::pair (es ("Exigido"), Colour (0xffffc24d)) : std::pair (es ("Cómodo"), white); };
         const auto a = state (p.ampPeak, "Recortando"), w = state (shown.ownBox ? 0.0f : p.wooferPeak.load(), "Al límite"); const juce::String nd ("n/d");
-        const std::tuple<const char*, juce::String, Colour, int> reads[] = { { "Graves desde", shownOn ? (li == 0 ? "20 Hz o menos" : juce::String (juce::roundToInt (freq[(size_t) li])) + " Hz") : nd, white, 294 },
+        const std::tuple<const char*, juce::String, Colour, int> reads[] = { { "Graves desde", shownOn ? (lowest == 0 ? "20 Hz o menos" : juce::String (juce::roundToInt (freq[(size_t) lowest])) + " Hz") : nd, deepBass ? Colour (0xffffc24d) : white, 294 },
             { "Distorsión a 100 Hz", shownOn ? juce::String (tone.thd * 100.0, 2) + " %" : nd, white, 428 }, { "Armónico principal", shownOn ? (tone.h2 > tone.h3 ? "H2, par" : "H3, impar") : nd, white, 570 },
             { "Amplificador", shownOn ? a.first : nd, shownOn ? a.second : white, 704 }, { "Woofer", shownOn ? w.first : nd, shownOn ? w.second : white, 822 } };
         for (const auto& [t, v, c, x] : reads) { g.setColour (soft); g.setFont (look.font (12)); g.drawText (es (t), x, 380, 130, 16, left); g.setColour (c); g.setFont (look.font (17, 600)); g.drawText (v, x, 397, 130, 24, left); }
